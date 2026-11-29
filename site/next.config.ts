@@ -45,7 +45,7 @@ const missing = Object.entries(required).filter(([, value]) => !value).map(([key
 if (missing.length) throw new Error(`Missing public Appwrite configuration: ${missing.join(", ")}`);
 
 const nextConfig: NextConfig = {
-  env: { ...required, NEXT_PUBLIC_OTA_REPOSITORY_URL: otaRepositoryUrl || "" },
+  env: { ...required, NEXT_PUBLIC_FIRMWARE_FUNCTION_ID: process.env.OFFGRID_TRACKER_FUNCTION_ID || 'offgrid-tracker', NEXT_PUBLIC_OTA_REPOSITORY_URL: otaRepositoryUrl || "" },
   output: "export",
   // EdgeZ Sites canonicalizes directory routes with a trailing slash. Emit
   // /topology/index.html instead of /topology.html so the route is served

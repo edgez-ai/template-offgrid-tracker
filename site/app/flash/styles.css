@@ -1,0 +1,13 @@
+.public-flash { max-width: 1100px; padding: 36px 28px 60px; margin: auto; }
+.public-flash h1 { margin: 10px 0; }
+.flash-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 28px; }
+.flash-grid .panel { min-width: 0; padding: 26px; }
+.flash-grid h2 { margin-top: 0; }
+.flash-grid p { line-height: 1.65; overflow-wrap: anywhere; }
+.flash-grid label { display: grid; gap: 8px; margin: 16px 0; }
+.flash-grid select { width: 100%; min-width: 0; padding: 12px; border: 1px solid #b8cfca; border-radius: 8px; background: white; color: #163c3e; }
+.flash-grid progress { width: 100%; height: 14px; margin-top: 24px; accent-color: #0a8c87; }
+.flash-grid .flash-hint { font-size: 13px; color: #486b66; }
+.flash-grid .flash-warning { color: #9a3d27; }
+.flash-grid button:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 760px) { .flash-grid { grid-template-columns: 1fr; } .public-flash { padding: 24px 16px; } .flash-grid .panel { padding: 20px; } }

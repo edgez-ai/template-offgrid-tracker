@@ -1,3 +1,4 @@
+import { firmwareCatalog } from './firmware-catalog.js';
 import { Client, ID, Query, Storage, TablesDB } from "node-appwrite";
 import { cleanupCameraStaging, isCameraChunk, persistCameraChunk } from "./camera-images.js";
 
@@ -545,6 +546,10 @@ export default async function main({ req, res, error, log = () => {} }) {
   }
 
   const body = bodyOf(req);
+
+  if (typeof body.action === 'string' && body.action.startsWith('firmware.')) {
+    return firmwareCatalog({ req, res, body, endpoint: process.env.APPWRITE_FUNCTION_API_ENDPOINT, project: process.env.APPWRITE_FUNCTION_PROJECT_ID });
+  }
 
   if (req.headers["x-appwrite-trigger"] === "schedule") {
     try {

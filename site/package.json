@@ -5,13 +5,15 @@
   "scripts": {
     "dev": "next dev",
     "web": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/verify-flash-build.mjs",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test lib/*.test.ts lib/flash/*.test.ts"
   },
   "dependencies": {
     "@mdi/js": "^7.4.47",
     "appwrite": "^20.0.0",
+    "esptool-js": "0.7.1",
     "next": "^16.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -21,6 +23,7 @@
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "tsx": "^4.20.6",
     "typescript": "^5.9.2"
   }
 }

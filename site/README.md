@@ -27,3 +27,37 @@ the latest release of `APPWRITE_VCS_REPOSITORY_URL`, the repository used for
 the current Appwrite Site deployment.
 Appwrite filters device reads by the permissions assigned at creation, so the
 portal only lists Devices readable by the signed-in creator.
+
+## Authenticated Web flash
+
+`/flash/` requires the existing Appwrite session and is linked only after sign-in.
+Firmware versions are maintained in the same project's Devices → Firmwares;
+artifacts remain private in Appwrite Storage. No public catalog or GitHub firmware
+release is required. Nothing registers Devices or changes their credentials.
+
+The existing MQTT Function exposes `firmware.list` and `firmware.downloads` for
+project users. It verifies the injected user JWT with Appwrite Auth before using
+its server-only dynamic key for native catalog reads and one-hour download
+capabilities. It never accepts a caller-selected project or arbitrary URL. The
+browser receives no API key. Configure `OFFGRID_TRACKER_FUNCTION_ID` if the existing
+Function ID differs from `offgrid-tracker`; deploy Function and Site together.
+The Function needs its existing `devices.read` and `files.read` scopes and
+`users` execution permission; no new key or broader scopes are required.
+
+ESP32-S3 uses esptool-js 0.7.1 at 921600 baud, the exact IDF segment map, mandatory
+readback and the Espressif RTS reset pulse. 8 MB/16 MB bundles are supported;
+factory ranges only are written, without whole-chip erase. A raw OTA app alone is
+never offered as a factory bundle. Secure Boot/encrypted flash require the
+manufacturing programmer. Downloads/hash/stub validation happen after explicit
+USB selection and before programming.
+
+nRF54L15 follows daplink_debugger2/docs/index.html: local licensed DAPjs runtime,
+CMSIS-DAP v1 WebHID (CH32V203 1a86:5021), 14-word RRAM transfers with 1 KiB TAR
+boundaries, protection restoration, full readback and reset only on success.
+Factory/UICR ranges are excluded. This is host initial programming, not radar OTA
+or nRF self-OTA. The v2 WinUSB/bulk probe is not supported.
+
+Validate with `npm test && npm run typecheck && npm run build`. The build checks
+that the static Flash route and bundled ESP32 stub assets exist. Use HTTPS and
+desktop Chrome/Edge. Physical flashing is separate manual verification. Firmware
+licensing/notices remain with the firmware distribution, not this app source.
