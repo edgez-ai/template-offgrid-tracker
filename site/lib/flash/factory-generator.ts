@@ -1,6 +1,11 @@
 import type { FirmwareRelease } from "./firmwares";
 import { parseFactoryPage, crc32, type FactoryPage } from "./factory-data";
 import { channelsForCountry } from "./halow-channels";
+export const deviceModelCodes = [
+  "EZ-DEV54",
+  "EZ-DEV54-GPS",
+  "EZ-DEV54-CAM",
+] as const;
 export type FactorySettings = {
   serial: string;
   country: string;
@@ -25,7 +30,7 @@ export const defaultFactorySettings: FactorySettings = {
   company: "",
   mode: 1,
   hardware: "base",
-  model: "base",
+  model: "EZ-DEV54",
 };
 export type GeneratedFactory = {
   page: FactoryPage;
@@ -106,9 +111,9 @@ export function validateFactorySettings(
   if (
     release.target === "ez-dev54" &&
     (!["base", "camera", "radar", "gps"].includes(settings.hardware) ||
-      !/^[\x20-\x7e]{1,32}$/.test(settings.model))
+      !deviceModelCodes.some((code) => code === settings.model))
   )
-    return "Choose a supported hardware option and a printable model name.";
+    return "Choose a supported hardware option and firmware model code.";
   return "";
 }
 function varint(value: number) {

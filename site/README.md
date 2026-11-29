@@ -83,3 +83,8 @@ producer contract is explicitly supported.
 
 The Flash action has no variant-typing confirmation or extra confirm dialog.
 Browser USB permission selection and automatic chip/format/security checks remain.
+
+Device model options use the firmware codes directly: `EZ-DEV54` (base),
+`EZ-DEV54-GPS` (collar), and `EZ-DEV54-CAM` (camera). The default is `EZ-DEV54`.
+The generator writes the selected code verbatim into the CRC-protected model
+extension; display labels are not serialized as model identifiers.

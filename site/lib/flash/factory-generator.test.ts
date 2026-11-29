@@ -11,6 +11,7 @@ import {
   validateFactorySettings,
   defaultFactorySettings,
   supportsLocalFactory,
+  deviceModelCodes,
 } from "./factory-generator";
 import type { FirmwareRelease } from "./firmwares";
 Object.defineProperty(globalThis, "crypto", {
@@ -110,4 +111,22 @@ test("pinned ESP32 factory generation emits protobuf identity and a valid fresh 
   );
   assert.equal((chosen.pairing as { pin: string }).pin, "234567");
   assert.equal(chosen.serial, "UNIT-TEST");
+});
+
+test("generates exact firmware model codes and rejects display labels", async () => {
+  assert.equal(defaultFactorySettings.model, "EZ-DEV54");
+  for (const label of ["base", "collar", "camera"]) {
+    assert.ok(validateFactorySettings({ ...settings, model: label }, nrf));
+  }
+  for (const code of deviceModelCodes) {
+    const generated = await generateFactory(
+      { ...settings, model: code },
+      nrf,
+      "c1:22:33:44:55:66",
+    );
+    const stored = new TextDecoder()
+      .decode(generated.page.data.slice(296, 329))
+      .replace(/\0.*$/s, "");
+    assert.equal(stored, code);
+  }
 });

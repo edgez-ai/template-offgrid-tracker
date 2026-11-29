@@ -1,5 +1,8 @@
 "use client";
-import type { FactorySettings } from "../../lib/flash/factory-generator";
+import {
+  deviceModelCodes,
+  type FactorySettings,
+} from "../../lib/flash/factory-generator";
 import {
   halowCountries,
   channelsForCountry,
@@ -96,9 +99,11 @@ export default function FactorySettingsForm({
               value={value.model}
               onChange={(e) => change("model", e.target.value)}
             >
-              <option value="base">Base</option>
-              <option value="collar">Collar</option>
-              <option value="camera">Camera</option>
+              {deviceModelCodes.map((code) => (
+                <option key={code} value={code}>
+                  {code}
+                </option>
+              ))}
             </select>
           </label>
         </>
