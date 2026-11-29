@@ -1,4 +1,4 @@
-import { espFactoryAddress } from './factory-data';
+import { espFactoryAddress, attachEspFactory, type FactoryPage } from './factory-data';
 import { digest, type FirmwareRelease, type Artifact } from './firmwares';
 export type Segment = { address: number; data: Uint8Array };
 export type LoadedArtifact = { artifact: Artifact; data: Uint8Array };
@@ -229,7 +229,8 @@ export async function flashEsp(
     loaded: LoadedArtifact[],
     signal: AbortSignal,
     progress: (percent: number) => void,
-    status: (text: string) => void = () => {}
+    status: (text: string) => void = () => {},
+    generateFactory?: (hardwareMac: string) => Promise<FactoryPage>
 ) {
     const required = ['bootloader', 'partition-table', 'application', 'ota-data'];
     if (
@@ -249,6 +250,17 @@ export async function flashEsp(
         Number.parseInt(detected) < Number.parseInt(flashSize)
     )
         throw new Error('Connected flash is smaller than the release profile.');
+    const security = await loader.getSecurityInfo();
+    if (
+        security.parsedFlags.SECURE_BOOT_EN ||
+        security.parsedFlags.SECURE_DOWNLOAD_ENABLE ||
+        security.flashCryptCnt
+    )
+        throw new Error('Secure Boot or flash encryption requires the manufacturing programmer.');
+    if (generateFactory) {
+        signal.throwIfAborted();
+        loaded = await attachEspFactory(loaded, await generateFactory(await loader.chip.readMac(loader)));
+    }
     const factory = loaded.filter(item => item.artifact.role === 'factory-data');
     if (factory.length > 1 || (factory.length === 1 && (factory[0].data.length !== 4096 || factory[0].artifact.offset !== espFactoryAddress(loaded))))
         throw new Error('Factory data must match the verified partition table.');
@@ -270,13 +282,6 @@ export async function flashEsp(
         )
     )
         throw new Error('Flash segments overlap or exceed the release profile.');
-    const security = await loader.getSecurityInfo();
-    if (
-        security.parsedFlags.SECURE_BOOT_EN ||
-        security.parsedFlags.SECURE_DOWNLOAD_ENABLE ||
-        security.flashCryptCnt
-    )
-        throw new Error('Secure Boot or flash encryption requires the manufacturing programmer.');
     signal.throwIfAborted();
     // Never rewrite the producer bootloader header. Preserve IDF image settings and read back exact bytes.
     const totalBytes = loaded.reduce((sum, item) => sum + item.data.length, 0);

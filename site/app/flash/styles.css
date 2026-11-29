@@ -11,3 +11,8 @@
 .flash-grid .flash-warning { color: #9a3d27; }
 .flash-grid button:disabled { opacity: .5; cursor: not-allowed; }
 @media (max-width: 760px) { .flash-grid { grid-template-columns: 1fr; } .public-flash { padding: 24px 16px; } .flash-grid .panel { padding: 20px; } }
+.factory-settings { border: 1px solid #c5d9d4; border-radius: 12px; padding: 16px; margin-top: 18px; }
+.factory-settings legend { color: #0a605b; font-weight: 700; padding: 0 8px; }
+.factory-backup { padding: 16px; margin-top: 18px; background: #e7f3ef; border-radius: 10px; }
+.factory-backup a { font-size: 13px; }
+.factory-backup details { margin-top: 14px; }
