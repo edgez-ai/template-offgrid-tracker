@@ -61,3 +61,16 @@ Validate with `npm test && npm run typecheck && npm run build`. The build checks
 that the static Flash route and bundled ESP32 stub assets exist. Use HTTPS and
 desktop Chrome/Edge. Physical flashing is separate manual verification. Firmware
 licensing/notices remain with the firmware distribution, not this app source.
+
+Factory data can be supplied as a separate per-device local binary during the
+same flash. It is never uploaded into shared firmware versions or persisted by
+the page. ESP32 uses the pinned producer's FactoryData protobuf; the factory
+address/size/type come from the downloaded, hash-verified partition table. nRF54
+uses its CRC-v2 4096-byte factory page at 0x165000. The firmware and selected
+factory page must both pass readback before reset. No selected factory file means
+existing factory data is preserved. The selected file is cleared after every run
+to reduce accidental identity reuse. UICR and all unrelated data remain excluded.
+The page does not generate/sign new factory identities or licenses.
+
+The Flash action has no variant-typing confirmation or extra confirm dialog.
+Browser USB permission selection and automatic chip/format/security checks remain.

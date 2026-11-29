@@ -1,6 +1,7 @@
 export type ArtifactRole =
     | 'application-ota'
     | 'factory-image'
+    | 'factory-data'
     | 'esp32-ota'
     | 'radar-ota'
     | 'mqtt-ota'

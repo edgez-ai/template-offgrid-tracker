@@ -1,3 +1,4 @@
+import { espFactoryAddress } from './factory-data';
 import { digest, type FirmwareRelease, type Artifact } from './firmwares';
 export type Segment = { address: number; data: Uint8Array };
 export type LoadedArtifact = { artifact: Artifact; data: Uint8Array };
@@ -248,6 +249,9 @@ export async function flashEsp(
         Number.parseInt(detected) < Number.parseInt(flashSize)
     )
         throw new Error('Connected flash is smaller than the release profile.');
+    const factory = loaded.filter(item => item.artifact.role === 'factory-data');
+    if (factory.length > 1 || (factory.length === 1 && (factory[0].data.length !== 4096 || factory[0].artifact.offset !== espFactoryAddress(loaded))))
+        throw new Error('Factory data must match the verified partition table.');
     const ranges = loaded
         .map((item) => ({
             start: item.artifact.offset ?? NaN,
