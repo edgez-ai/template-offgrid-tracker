@@ -25,7 +25,7 @@ export const defaultFactorySettings: FactorySettings = {
   company: "",
   mode: 1,
   hardware: "base",
-  model: "EZ-DEV54",
+  model: "base",
 };
 export type GeneratedFactory = {
   page: FactoryPage;

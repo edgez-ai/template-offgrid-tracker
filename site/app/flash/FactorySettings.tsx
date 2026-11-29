@@ -92,11 +92,14 @@ export default function FactorySettingsForm({
           </label>
           <label>
             Device model
-            <input
+            <select
               value={value.model}
-              maxLength={32}
               onChange={(e) => change("model", e.target.value)}
-            />
+            >
+              <option value="base">Base</option>
+              <option value="collar">Collar</option>
+              <option value="camera">Camera</option>
+            </select>
           </label>
         </>
       ) : (
