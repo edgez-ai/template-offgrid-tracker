@@ -6,7 +6,7 @@ export function parseFirmwareCatalog(value: unknown): CatalogRelease[] {
   if (!Array.isArray(releases) || releases.length > 100) throw new Error('Invalid firmware catalog.');
   const ids = new Set<string>();
   for (const r of releases) {
-    if (!r || !r.$id || ids.has(r.$id) || !['ez-dev01', 'ez-dev54'].includes(r.target) || !r.variant || !r.version || !Array.isArray(r.manifest?.artifacts)) throw new Error('Invalid firmware version.');
+    if (!r || !r.$id || ids.has(r.$id) || !r.target || !r.variant || !r.version || !Array.isArray(r.manifest?.artifacts)) throw new Error('Invalid firmware version.');
     ids.add(r.$id);
     for (const a of r.manifest.artifacts) {
       if (!a.fileId || !Number.isSafeInteger(a.size) || a.size <= 0 || a.size > 16 * 1024 * 1024 || !/^[a-f0-9]{64}$/i.test(a.sha256)) throw new Error('Invalid firmware artifact.');
@@ -14,8 +14,8 @@ export function parseFirmwareCatalog(value: unknown): CatalogRelease[] {
   }
   // The maintained catalog may also contain OTA-only entries; never offer those for factory flashing.
   return releases.filter(r => r.target === 'ez-dev54'
-    ? r.manifest.chip === 'nrf54l15' && r.manifest.artifacts.length === 1 && r.manifest.artifacts[0].role === 'host'
-    : r.manifest.chip === 'esp32s3' && ['8MB', '16MB'].includes(r.manifest.flashSettings?.flash_size || '') &&
+    ? (!r.manifest.chip || r.manifest.chip === 'nrf54l15') && r.manifest.artifacts.length === 1 && r.manifest.artifacts[0].role === 'host'
+    : r.target === 'ez-dev01' && r.manifest.chip === 'esp32s3' && ['8MB', '16MB'].includes(r.manifest.flashSettings?.flash_size || '') &&
       (r.manifest.artifacts.filter(a => a.role === 'factory-image').length === 1 ||
        ['bootloader', 'partition-table', 'application', 'ota-data'].every(role => r.manifest.artifacts.filter(a => a.role === role).length === 1)));
 }

@@ -10,7 +10,8 @@ const release = { $id: 'nrf-1', target: 'ez-dev54', variant: 'xiao-nrf54l15', ve
 test('private catalog selects only target-compatible complete factory images', () => {
   assert.equal(parseFirmwareCatalog({ firmwares: [release] }).length, 1);
   assert.throws(() => parseFirmwareCatalog({ firmwares: [release, release] }));
-  assert.throws(() => parseFirmwareCatalog({ firmwares: [{ ...release, target: 'radar' }] }));
+  assert.deepEqual(parseFirmwareCatalog({ firmwares: [{ ...release, target: 'iwrl6432' }] }), []);
+  assert.equal(parseFirmwareCatalog({ firmwares: [{ ...release, manifest: { artifacts: [artifact] } }] }).length, 1);
   const base = 'https://appwrite.edgez.ai/v1';
   const good = { urls: { host: base + '/devices/firmware-download/cap?project=tracker&secret=opaque' } };
   assert.equal(validateDownloads(good, release as FirmwareRelease, base, 'tracker').host, good.urls.host);
