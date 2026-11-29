@@ -1,6 +1,6 @@
 "use client";
 import {
-  deviceModelCodes,
+  deviceModels,
   type FactorySettings,
 } from "../../lib/flash/factory-generator";
 import {
@@ -77,31 +77,24 @@ export default function FactorySettingsForm({
             </select>
           </label>
           <label>
-            Hardware option
-            <select
-              value={value.hardware}
-              onChange={(e) =>
-                change(
-                  "hardware",
-                  e.target.value as FactorySettings["hardware"],
-                )
-              }
-            >
-              <option value="base">Base sensor</option>
-              <option value="camera">Camera</option>
-              <option value="radar">External IWRL6432 radar</option>
-              <option value="gps">GPS</option>
-            </select>
-          </label>
-          <label>
             Device model
             <select
-              value={value.model}
-              onChange={(e) => change("model", e.target.value)}
+              value={value.hardware}
+              onChange={(e) => {
+                const selected = deviceModels.find(
+                  (option) => option.hardware === e.target.value,
+                );
+                if (selected)
+                  onChange({
+                    ...value,
+                    hardware: selected.hardware,
+                    model: selected.code,
+                  });
+              }}
             >
-              {deviceModelCodes.map((code) => (
-                <option key={code} value={code}>
-                  {code}
+              {deviceModels.map((option) => (
+                <option key={option.hardware} value={option.hardware}>
+                  {option.label}
                 </option>
               ))}
             </select>

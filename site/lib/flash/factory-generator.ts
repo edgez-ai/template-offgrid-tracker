@@ -1,10 +1,11 @@
 import type { FirmwareRelease } from "./firmwares";
 import { parseFactoryPage, crc32, type FactoryPage } from "./factory-data";
 import { channelsForCountry } from "./halow-channels";
-export const deviceModelCodes = [
-  "EZ-DEV54",
-  "EZ-DEV54-GPS",
-  "EZ-DEV54-CAM",
+export const deviceModels = [
+  { hardware: "base", label: "Base sensor", code: "EZ-DEV54" },
+  { hardware: "camera", label: "Camera", code: "EZ-DEV54-CAM" },
+  { hardware: "radar", label: "External IWRL6432 radar", code: "EZ-DEV54" },
+  { hardware: "gps", label: "GPS", code: "EZ-DEV54-GPS" },
 ] as const;
 export type FactorySettings = {
   serial: string;
@@ -110,10 +111,12 @@ export function validateFactorySettings(
     return "Invalid factory mode or branding length.";
   if (
     release.target === "ez-dev54" &&
-    (!["base", "camera", "radar", "gps"].includes(settings.hardware) ||
-      !deviceModelCodes.some((code) => code === settings.model))
+    !deviceModels.some(
+      (option) =>
+        option.hardware === settings.hardware && option.code === settings.model,
+    )
   )
-    return "Choose a supported hardware option and firmware model code.";
+    return "Choose a supported device model.";
   return "";
 }
 function varint(value: number) {

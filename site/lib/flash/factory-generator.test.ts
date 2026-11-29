@@ -11,7 +11,7 @@ import {
   validateFactorySettings,
   defaultFactorySettings,
   supportsLocalFactory,
-  deviceModelCodes,
+  deviceModels,
 } from "./factory-generator";
 import type { FirmwareRelease } from "./firmwares";
 Object.defineProperty(globalThis, "crypto", {
@@ -118,9 +118,9 @@ test("generates exact firmware model codes and rejects display labels", async ()
   for (const label of ["base", "collar", "camera"]) {
     assert.ok(validateFactorySettings({ ...settings, model: label }, nrf));
   }
-  for (const code of deviceModelCodes) {
+  for (const { code, hardware } of deviceModels) {
     const generated = await generateFactory(
-      { ...settings, model: code },
+      { ...settings, hardware, model: code },
       nrf,
       "c1:22:33:44:55:66",
     );
@@ -128,5 +128,24 @@ test("generates exact firmware model codes and rejects display labels", async ()
       .decode(generated.page.data.slice(296, 329))
       .replace(/\0.*$/s, "");
     assert.equal(stored, code);
+    assert.equal(
+      generated.page.data[264],
+      ["base", "camera", "radar", "gps"].indexOf(hardware),
+    );
   }
+});
+
+test("rejects hardware that disagrees with the selected device model", () => {
+  assert.ok(
+    validateFactorySettings(
+      { ...settings, hardware: "camera", model: "EZ-DEV54-GPS" },
+      nrf,
+    ),
+  );
+  assert.ok(
+    validateFactorySettings(
+      { ...settings, hardware: "gps", model: "EZ-DEV54" },
+      nrf,
+    ),
+  );
 });

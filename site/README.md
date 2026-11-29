@@ -84,7 +84,9 @@ producer contract is explicitly supported.
 The Flash action has no variant-typing confirmation or extra confirm dialog.
 Browser USB permission selection and automatic chip/format/security checks remain.
 
-Device model options use the firmware codes directly: `EZ-DEV54` (base),
+Device model stores the firmware codes: `EZ-DEV54` (base),
 `EZ-DEV54-GPS` (collar), and `EZ-DEV54-CAM` (camera). The default is `EZ-DEV54`.
 The generator writes the selected code verbatim into the CRC-protected model
 extension; display labels are not serialized as model identifiers.
+
+Device model is a single selector labeled with the hardware option: Base sensor, Camera, External IWRL6432 radar, or GPS. Selection sets both hardware and canonical model fields together. Base and external radar use `EZ-DEV54` (the producer has no separate radar model code), Camera uses `EZ-DEV54-CAM`, and GPS uses `EZ-DEV54-GPS`. Mismatched hardware/model combinations are rejected before generation.
