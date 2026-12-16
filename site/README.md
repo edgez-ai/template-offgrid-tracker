@@ -1,48 +1,60 @@
-# Next.js operator portal
+# Tracker flash station
 
-The Next.js client uses Appwrite email OTP sessions. It reads native status and
-topology from the Devices API, current telemetry from TablesDB, and sensor history from Time Series.
-Appwrite permissions restrict both data paths to the signed-in user. The
-Function is not used for dashboard reads.
-The Site lists Devices but never creates them or MQTT credentials. Onboarding
-is exclusively available from the React Native app over BLE.
+The home page, /flash/ and the old topology link open one USB workstation.
+The invitation link remains available for existing mobile users. Assign the
+project user label `tracker-flasher` in Appwrite administration. The Function
+checks the account JWT, enabled status and admin-managed label at every
+catalog, download and enrollment request. Never assign the label from user
+preferences. Use a secure origin, email OTP and a supported desktop browser.
 
-On desktop, the authenticated dashboard uses a master-detail layout with the
-device list on the left and the selected device's current reading, multi-sensor
-history chart, statistics, and recent raw MQTT readings on the right.
-Sensor fields are discovered dynamically and operators can overlay any
-combination in one chart. On mobile, devices are
-shown as app-style cards and selecting one opens a full-screen detail view.
-Both layouts require an explicit confirmation before deleting the selected
-device through the authenticated Appwrite Devices API. The detail view also
-draws the selected device's direct HaLow links from the Devices API topology
-projection requested with `includeTopology=true`. Only links whose gateway report arrived within
-the last two minutes are displayed.
-The authenticated `/topology` page renders those same recent links as an
-interactive force-directed network graph. Operators can pan, zoom, drag and
-inspect devices, filter the graph by profile, compare RF RSSI, and see unresolved
-HaLow peers alongside provisioned devices without requiring a Neo4j database.
-HT-HC33 details also show the running firmware version and offer MQTT OTA from
-the latest release of `APPWRITE_VCS_REPOSITORY_URL`, the repository used for
-the current Appwrite Site deployment.
-Appwrite filters device reads by the permissions assigned at creation, so the
-portal only lists Devices readable by the signed-in creator.
+## New devices
 
-## Authenticated Web flash
+1. Publish a supported factory release in the project firmware catalog. Select
+   **New device**, choose the model and network settings and use a unique serial
+   or leave it blank for the chip-derived identity.
+2. Select USB and keep the device connected through verification. The browser
+   uses the serial from the generated factory page. Only after the driver
+   returns success does it request an unbound MQTT Device with an empty ACL.
+   The server trusts the authorized station to attest USB success. This is
+   not hardware attestation or proof of network registration. Use maintenance
+   modes only for existing devices. They do not create or bind records.
+3. Save and print the QR before closing. Attach it to the device and clear the
+   station. The label carries a version, project, device ID and random 256-bit
+   value. Only a SHA-256 digest goes to enrollment. Keep factory backups and BLE
+   pairing information separate from the label. This does not issue MQTT
+   credentials. Existing mobile BLE provisioning remains separate.
+4. Ask EdgeZ Tracker in ChatGPT to bind the QR. Supply the decoded label if
+   the client cannot decode the image. Verify the serial and account on the
+   EdgeZ confirmation screen. A bound label cannot transfer ownership.
+   Ask Tracker to release the device from the current owner's account and
+   confirm before transferring it. The original label then works again.
+   Anyone with a copy can claim an unbound unit, including a previous holder.
+   Protect the label and coordinate handover. This changes device read/update
+   access only. It does not wipe the unit, revoke radio credentials, or migrate
+   independent historical telemetry permissions.
 
-`/flash/` requires the existing Appwrite session and is linked only after sign-in.
-Firmware versions are maintained in the same project's Devices → Firmwares;
-artifacts remain private in Appwrite Storage. No public catalog or GitHub firmware
-release is required. Nothing registers Devices or changes their credentials.
+Serial conflicts never overwrite a device. If USB passes but enrollment fails,
+check the project before another attempt. The browser cannot regenerate a lost
+label from the digest. Do not delete an existing device or repeat a flash to
+recover a lost label.
 
-The existing MQTT Function exposes `firmware.list` and `firmware.downloads` for
-project users. It verifies the injected user JWT with Appwrite Auth before using
-its server-only dynamic key for native catalog reads and one-hour download
-capabilities. It never accepts a caller-selected project or arbitrary URL. The
-browser receives no API key. Configure `OFFGRID_TRACKER_FUNCTION_ID` if the existing
-Function ID differs from `offgrid-tracker`; deploy Function and Site together.
-The Function needs its existing `devices.read` and `files.read` scopes and
-`users` execution permission; no new key or broader scopes are required.
+## Deployment
+
+Deploy the accompanying Edge Platform changes and review/apply
+`internal/nativeapi/contextforge_claim_audit.sql` after the rule audit migration.
+Enable `EDGEZ_TRACKER_CLAIM_PROJECT` for exactly the station project. Reconnect
+Tracker for `devices.claim`. Confirmation uses the browser session that authorized
+Tracker. Do not enable the station against an older API. Test rejection of a
+second claimant, release by a non-owner and stale confirmations before rollout.
+
+Deploy the Function with users execution, devices.read, devices.write and
+files.read plus its existing ingest scopes. The dynamic key stays server-side.
+Build with APPWRITE_PUBLIC_ENDPOINT and APPWRITE_PROJECT_ID. Set
+OFFGRID_TRACKER_FUNCTION_ID if the function ID differs from offgrid-tracker.
+Run npm ci, npm run typecheck, npm test and npm run build in site, and npm ci
+and npm run check in function.
+
+## USB support
 
 ESP32-S3 uses esptool-js 0.7.1 at 921600 baud, the exact IDF segment map, mandatory
 readback and the Espressif RTS reset pulse. 8 MB/16 MB bundles are supported;

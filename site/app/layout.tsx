@@ -3,7 +3,7 @@ import "./styles.css";
 
 export const metadata: Metadata = {
   title: "Offgrid Tracker",
-  description: "Authenticated device and MQTT telemetry dashboard",
+  description: "Authorized USB flashing station",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

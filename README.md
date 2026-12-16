@@ -50,7 +50,7 @@ the selected profile in Appwrite account preferences. The badge changes to
 | Path | Purpose |
 | --- | --- |
 | `app/` | Expo/React Native Android app and local SQLite data model |
-| `site/` | Optional authenticated Next.js cloud portal |
+| `site/` | [USB flash station and reusable device labels](site/README.md) |
 | `function/` | Appwrite MQTT ingestion and telemetry processing Function |
 | `infra/` | Rerunnable Appwrite CLI installer used by Deploy on EdgeZ |
 | `firmware/` | PlatformIO ESP-IDF and Zephyr firmware |

@@ -20,3 +20,12 @@ export async function fetchCatalog(signal: AbortSignal) {
 export async function firmwareDownloads(release: FirmwareRelease, signal: AbortSignal) {
   return validateDownloads(await execute({ action: 'firmware.downloads', firmwareId: release.$id }, signal), release, endpoint, project);
 }
+
+export async function enroll(serial:string,firmwareId:string,signal:AbortSignal) {
+  const hex=(data:Uint8Array)=>Array.from(data,x=>x.toString(16).padStart(2,'0')).join('');
+  const nonce=hex(crypto.getRandomValues(new Uint8Array(32)));
+  const digest=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(nonce))));
+  const result=await execute({action:'firmware.enroll',serial,firmwareId,digest},signal) as Record<string,unknown>;
+  if(result.project!==project || result.serial!==serial || typeof result.deviceId!=='string' || !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(result.deviceId)) throw Error('Enrollment identity mismatch.');
+  return ['edgez','v1',project,result.deviceId,nonce].join(':');
+}

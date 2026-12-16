@@ -1,6 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import Login from "./Login";
+import QRCode from "qrcode";
+import { enroll } from "../../lib/flash/client";
 import { useEffect, useRef, useState } from "react";
 import type { CatalogRelease } from "../../lib/flash/catalog";
 import {
@@ -92,6 +94,7 @@ export default function FlashPage() {
     useState<GeneratedFactory | null>(null);
   const [backupLinks, setBackupLinks] = useState({ binary: "", pairing: "" });
   const [message, setMessage] = useState("Loading private firmware versions…");
+  const [qr,setQR]=useState("");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [capable, setCapable] = useState({
@@ -187,6 +190,8 @@ export default function FlashPage() {
     setProgress(0);
     setGeneratedBackup(null);
     let programming = false;
+    let serial = "";
+    setQR("");
     try {
       const nav = navigator as FlashNavigator;
       // Device selection must precede network/module awaits to preserve the browser user gesture.
@@ -247,7 +252,7 @@ export default function FlashPage() {
                   mac,
                 );
                 abort.signal.throwIfAborted();
-                setGeneratedBackup(generated);
+                serial = generated.serial; setGeneratedBackup(generated);
                 return generated.page;
               }
             : undefined,
@@ -308,7 +313,7 @@ export default function FlashPage() {
             mac,
           );
           abort.signal.throwIfAborted();
-          setGeneratedBackup(generated);
+          serial = generated.serial; setGeneratedBackup(generated);
           factory = generated.page;
         }
         abort.signal.throwIfAborted();
@@ -320,9 +325,16 @@ export default function FlashPage() {
         if (factory) segments.push(nrfFactorySegment(factory));
         await flashNrf(core, segments, abort.signal, setProgress);
       }
-      setMessage(
-        "Programming complete. All written bytes verified. Device reset requested.",
-      );
+      if (serial) {
+        setMessage("USB verified. Creating unbound device…");
+        try {
+          const code = await enroll(serial,release.$id,abort.signal);
+          setQR(await QRCode.toDataURL(code,{width:256,margin:4}));
+          setMessage("USB verified. Unbound device created. Network registration has not been checked.");
+        } catch (error) {
+          setMessage("USB verified. Claim QR unavailable. Check the project before retrying. " + (error instanceof Error ? error.message : ""));
+        }
+      } else setMessage("USB verified. Maintenance only. No device created.");
     } catch (error) {
       setMessage(
         abort.signal.aborted
@@ -367,7 +379,7 @@ export default function FlashPage() {
               ? "Checking your session…"
               : "Sign in to access the private firmware catalog and flash your device."}
           </p>
-          {!checkingSession && <Link href="/">Sign in</Link>}
+          {!checkingSession && <Login/>}
         </section>
       </main>
     );
@@ -376,16 +388,11 @@ export default function FlashPage() {
       <header className="topbar">
         <span className="mark">L</span>
         <strong>Offgrid Tracker</strong>
-        <nav className="topnav" aria-label="Primary navigation">
-          <Link href="/">Devices</Link>
-          <Link className="active" href="/flash/">
-            Web flash
-          </Link>
-        </nav>
+        <button disabled={busy} onClick={async()=>{await flashAccount.deleteSession({sessionId:"current"});window.location.reload();}}>Sign out</button>
       </header>
       <section className="public-flash">
-        <p className="eyebrow">PRIVATE FIRMWARE · SIGNED-IN ACCESS</p>
-        <h1>Flash your device</h1>
+        <p className="eyebrow">TRACKER · FLASH STATION</p>
+        <h1>Flash a device</h1>
         <p className="lede">
           Choose a maintained version, connect over USB, and verify every
           programmed byte.
@@ -433,10 +440,10 @@ export default function FlashPage() {
                       setFactoryMode(event.target.value as typeof factoryMode)
                     }
                   >
-                    <option value="generate">Generate from settings</option>
-                    <option value="file">Use an existing factory binary</option>
+                    <option value="generate">New device · generate and enroll</option>
+                    <option value="file">Maintenance · existing factory binary</option>
                     <option value="preserve">
-                      Preserve existing factory data
+                      Maintenance · preserve existing factory data
                     </option>
                   </select>
                 </label>
@@ -498,6 +505,7 @@ export default function FlashPage() {
               <button
                 disabled={
                   busy ||
+                  !!qr ||
                   !release ||
                   !supported ||
                   Boolean(factoryError) ||
@@ -521,6 +529,13 @@ export default function FlashPage() {
                 </button>
               )}
             </div>
+            {qr && <section className="panel" aria-label="Device claim">
+              <h2>Unbound · {generatedBackup?.serial}</h2>
+              <img src={qr} alt="Reusable device label" width="256" height="256"/>
+              <p>Attach this label to the device. In ChatGPT, upload the QR to EdgeZ Tracker and confirm the serial. Reusable after the current owner releases the device. Save before closing.</p>
+              <a href={qr} download="tracker-claim.png">Save claim QR</a>
+              <button onClick={()=>{setQR("");setGeneratedBackup(null);setFactorySettings({...defaultFactorySettings});setMessage("Ready for the next device.");}}>Clear and continue</button>
+            </section>}
             {generatedBackup && backupLinks.binary && (
               <section className="factory-backup">
                 <strong>Factory identity: {generatedBackup.serial}</strong>

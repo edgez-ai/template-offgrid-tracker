@@ -8,9 +8,32 @@ export async function firmwareCatalog({ req, res, body, endpoint, project, reque
     return reply({ error: 'Sign in to access firmware.' }, 401);
   try {
     // Verify JWT with Auth; never trust a caller-supplied user-id or project-id.
-    if (authenticate) await authenticate(jwt);
-    else await new Account(new Client().setEndpoint(endpoint).setProject(project).setJWT(jwt)).get();
+    const account = authenticate ? await authenticate(jwt) : await new Account(new Client().setEndpoint(endpoint).setProject(project).setJWT(jwt)).get();
+    if (!account?.status || !Array.isArray(account.labels) || !account.labels.includes('tracker-flasher'))
+      return reply({ error: 'The tracker-flasher project role is required.' }, 403);
   } catch { return reply({ error: 'Sign in to access firmware.' }, 401); }
+  if (body.action === 'firmware.enroll') {
+    const {serial, firmwareId, digest} = body;
+    if (typeof serial !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,31}$/.test(serial) ||
+        typeof firmwareId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(firmwareId) ||
+        typeof digest !== 'string' || !/^[a-f0-9]{64}$/.test(digest))
+      return reply({error:'Invalid enrollment.'},400);
+    try {
+      const response = await request(endpoint.replace(/\/$/, '') + '/devices', {
+        method:'POST', redirect:'error', signal:AbortSignal.timeout(12000),
+        headers:{'x-appwrite-project':project,'x-appwrite-key':req.headers['x-appwrite-key'],'content-type':'application/json'},
+        body: JSON.stringify({serial,name:serial,protocol:'mqtt',permissions:[],
+          metadata:{firmwareId,_trackerClaim:{digest,owner:"",revision:"initial"}}})
+      });
+      if (response.status === 409) return reply({error:'Serial already exists. Do not reflash. Contact a project administrator.'},409);
+      if (response.status === 201) {
+        const device = await response.json();
+        if (device.serial === serial && typeof device.$id === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(device.$id))
+          return reply({deviceId:device.$id,project,serial});
+      }
+    } catch { /* Suppress upstream errors and request data. */ }
+    return reply({error:'Device enrollment could not be confirmed.'},502);
+  }
   let path;
   let method;
   if (body.action === 'firmware.list') { path = '/devices/firmwares'; method = 'GET'; }
