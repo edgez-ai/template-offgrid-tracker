@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { firmwareCatalog } from './firmware-catalog.js';
 function fixture() {
   let calls = 0;
-  return { get calls() { return calls; }, args: { req: { headers: { 'x-appwrite-user-jwt': 'user-jwt', 'x-appwrite-key': 'server-key' } }, res: { json: (body, status, headers) => ({ body, status, headers }) }, body: { action: 'firmware.list' }, endpoint: 'https://api.example/v1', project: 'tracker', authenticate: async jwt => { assert.equal(jwt,'user-jwt'); return {status:true,labels:['tracker-flasher']}; }, request: async (url, options) => { calls++; assert.equal(options.headers['x-appwrite-project'], 'tracker'); assert.equal(options.headers['x-appwrite-key'], 'server-key'); assert.ok(url.startsWith('https://api.example/v1/devices/firmwares')); return Response.json({ firmwares: [{ $id: 'r', target: 'ez-dev54', variant: 'a', version: '1', manifest: {}, $permissions: ['private'], internal: 'hidden' }], urls: { f: 'opaque' } }); } } };
+  return { get calls() { return calls; }, args: { req: { headers: { 'x-appwrite-user-jwt': 'user-jwt', 'x-appwrite-key': 'server-key' } }, res: { json: (body, status, headers) => ({ body, status, headers }) }, body: { action: 'firmware.list' }, endpoint: 'https://api.example/v1', project: 'tracker', authenticate: async jwt => { assert.equal(jwt,'user-jwt'); return {status:true,labels:['trackerFlasher']}; }, request: async (url, options) => { calls++; assert.equal(options.headers['x-appwrite-project'], 'tracker'); assert.equal(options.headers['x-appwrite-key'], 'server-key'); assert.ok(url.startsWith('https://api.example/v1/devices/firmwares')); return Response.json({ firmwares: [{ $id: 'r', target: 'ez-dev54', variant: 'a', version: '1', manifest: {}, $permissions: ['private'], internal: 'hidden' }], urls: { f: 'opaque' } }); } } };
 }
 test('signed-in catalog read strips administrative fields and stays project-scoped', async () => {
   const f=fixture(); const r=await firmwareCatalog(f.args); assert.equal(r.status,200); assert.equal(r.headers['cache-control'],'no-store'); assert.equal(r.body.firmwares[0].$permissions,undefined); assert.equal(r.body.firmwares[0].internal,undefined); assert.equal(f.calls,1);
@@ -22,8 +22,8 @@ test('upstream errors and keys are never reflected into the client response', as
 test('a project user cannot self-assign the station role',async()=>{
   for(const action of ['firmware.list','firmware.downloads','firmware.enroll']){
     const f=fixture();
-    f.args.body={action,labels:['tracker-flasher']};
-    f.args.authenticate=async()=>({status:true,labels:[],prefs:{labels:['tracker-flasher']}});
+    f.args.body={action,labels:['trackerFlasher']};
+    f.args.authenticate=async()=>({status:true,labels:[],prefs:{labels:['trackerFlasher']}});
     assert.equal((await firmwareCatalog(f.args)).status,403);
     assert.equal(f.calls,0);
   }

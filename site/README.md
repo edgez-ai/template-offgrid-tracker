@@ -2,7 +2,7 @@
 
 The home page, /flash/ and the old topology link open one USB workstation.
 The invitation link remains available for existing mobile users. Assign the
-project user label `tracker-flasher` in Appwrite administration. The Function
+project user label `trackerFlasher` in Appwrite administration. The Function
 checks the account JWT, enabled status and admin-managed label at every
 catalog, download and enrollment request. Never assign the label from user
 preferences. Use a secure origin, email OTP and a supported desktop browser.

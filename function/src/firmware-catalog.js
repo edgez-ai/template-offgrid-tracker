@@ -9,8 +9,8 @@ export async function firmwareCatalog({ req, res, body, endpoint, project, reque
   try {
     // Verify JWT with Auth; never trust a caller-supplied user-id or project-id.
     const account = authenticate ? await authenticate(jwt) : await new Account(new Client().setEndpoint(endpoint).setProject(project).setJWT(jwt)).get();
-    if (!account?.status || !Array.isArray(account.labels) || !account.labels.includes('tracker-flasher'))
-      return reply({ error: 'The tracker-flasher project role is required.' }, 403);
+    if (!account?.status || !Array.isArray(account.labels) || !account.labels.includes('trackerFlasher'))
+      return reply({ error: 'The trackerFlasher project role is required.' }, 403);
   } catch { return reply({ error: 'Sign in to access firmware.' }, 401); }
   if (body.action === 'firmware.enroll') {
     const {serial, firmwareId, digest} = body;
