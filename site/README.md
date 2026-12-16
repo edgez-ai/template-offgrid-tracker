@@ -1,11 +1,14 @@
 # Tracker flash station
 
 The home page, /flash/ and the old topology link open one USB workstation.
-The invitation link remains available for existing mobile users. Assign the
-project user label `trackerFlasher` in Appwrite administration. The Function
-checks the account JWT, enabled status and admin-managed label at every
-catalog, download and enrollment request. Never assign the label from user
-preferences. Use a secure origin, email OTP and a supported desktop browser.
+The invitation link remains available for existing mobile users. Create the project team **Tracker Flash Operators** with ID
+`tracker-flash-operators` in Appwrite administration. Add operators as ordinary
+members. The Function checks the account JWT, enabled status and confirmed team
+membership via the current user session on every catalog, download and enrollment
+request. Removing membership blocks new requests. Previously issued download
+links remain usable until expiry. Keep this team reserved, and disable the
+station before deleting it. Account names, labels and preferences grant no access.
+Use a secure origin, email OTP and a supported desktop browser.
 
 ## New devices
 

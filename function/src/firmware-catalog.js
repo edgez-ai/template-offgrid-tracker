@@ -1,17 +1,26 @@
-import { Account, Client } from 'node-appwrite';
+import { Account, Client, Query, Teams } from 'node-appwrite';
 
 /** Project-user read bridge. The native catalog's administration stays server-side. */
-export async function firmwareCatalog({ req, res, body, endpoint, project, request = fetch, authenticate }) {
+export async function firmwareCatalog({ req, res, body, endpoint, project, request = fetch, authenticate, memberships }) {
   const reply = (payload, status = 200) => res.json(payload, status, { 'cache-control': 'no-store' });
   const jwt = req.headers['x-appwrite-user-jwt'];
   if (!jwt || req.headers['x-appwrite-trigger'] === 'event' || req.headers['x-appwrite-trigger'] === 'schedule')
     return reply({ error: 'Sign in to access firmware.' }, 401);
+  const teamId = 'tracker-flash-operators';
+  let account, client;
   try {
-    // Verify JWT with Auth; never trust a caller-supplied user-id or project-id.
-    const account = authenticate ? await authenticate(jwt) : await new Account(new Client().setEndpoint(endpoint).setProject(project).setJWT(jwt)).get();
-    if (!account?.status || !Array.isArray(account.labels) || !account.labels.includes('trackerFlasher'))
-      return reply({ error: 'The trackerFlasher project role is required.' }, 403);
+    client = new Client().setEndpoint(endpoint).setProject(project).setJWT(jwt);
+    account = authenticate ? await authenticate(jwt) : await new Account(client).get();
   } catch { return reply({ error: 'Sign in to access firmware.' }, 401); }
+  const denied = () => reply({ error: 'Join Tracker Flash Operators to use the flash station.' }, 403);
+  if (!account?.status || !account.$id) return denied();
+  try {
+    // Use only the invoking session. Never use the Function key for membership.
+    const options = {teamId, queries:[Query.equal('userId', [account.$id])]};
+    const result = memberships ? await memberships(options) : await new Teams(client).listMemberships(options);
+    if (!result.memberships.some(m => m.teamId === teamId && m.userId === account.$id && m.confirm === true))
+      return denied();
+  } catch { return denied(); }
   if (body.action === 'firmware.enroll') {
     const {serial, firmwareId, digest} = body;
     if (typeof serial !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,31}$/.test(serial) ||
